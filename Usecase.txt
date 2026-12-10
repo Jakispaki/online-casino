@@ -1,0 +1,99 @@
+Use Case 1: Benutzerregistrierung
+
+Kurzbeschreibung: Ein neuer Benutzer registriert sich im Online Casino, um Zugriff auf die Spiele zu erhalten.
+Akteure: Gast (nicht eingeloggter Benutzer)
+Auslöser: Der Gast möchte im Casino spielen und ein Konto erstellen.
+Vorbedingungen: Der Gast befindet sich auf der Registrierungsseite.
+Normalablauf:
+1. Gast füllt das Formular aus (Username, Email, Passwort, Geburtsdatum, Land).
+2. Gast bestätigt die 18 plus Regel und die Datenschutzbestimmungen.
+3. Gast klickt auf Konto erstellen.
+4. System prüft, ob Username oder Email bereits existieren und ob der Benutzer mindestens 18 Jahre alt ist.
+5. System legt den Benutzer in der Tabelle users an.
+6. System erstellt automatisch ein neues Wallet mit 1000 CHF Startguthaben in der Tabelle wallets.
+Alternative Abläufe:
+Ablauf B: Benutzer ist unter 18 Jahren. Das System verweigert die Registrierung und zeigt eine Fehlermeldung an.
+Ablauf C: Email oder Username existieren bereits. Das System zeigt eine Fehlermeldung an.
+Ergebnis: Der Benutzer ist in der Datenbank erfasst und besitzt ein Wallet mit Startguthaben.
+Bemerkungen: Das Passwort wird aus Sicherheitsgründen gehasht gespeichert.
+
+
+Use Case 2: Guthaben einzahlen (Demo)
+
+Kurzbeschreibung: Ein eingeloggter Benutzer lädt virtuelles Guthaben über ein simuliertes Kreditkartenformular auf sein Wallet.
+Akteure: Registrierter Benutzer
+Auslöser: Der Benutzer möchte sein Guthaben erhöhen, um weiterzuspielen.
+Vorbedingungen: Der Benutzer ist eingeloggt.
+Normalablauf:
+1. Benutzer klickt in der Navigation auf Einzahlen.
+2. Benutzer gibt die Demo Kreditkartendaten und den gewünschten Betrag ein.
+3. Benutzer klickt auf Einzahlen.
+4. System validiert die Eingaben (Betrag muss größer als 0 sein).
+5. System erhöht das Guthaben in der Tabelle wallets.
+6. System erstellt einen Eintrag in der Tabelle transactions (Typ: Deposit).
+Alternative Abläufe:
+Ablauf B: Der eingegebene Betrag ist ungültig (zum Beispiel negativ). Das System zeigt eine Fehlermeldung an.
+Ergebnis: Das Guthaben des Benutzers wurde erhöht und die Transaktion ist protokolliert.
+Bemerkungen: Es handelt sich um eine reine Demo Funktion ohne echte Zahlungsabwicklung.
+
+
+Use Case 3: Blackjack spielen
+
+Kurzbeschreibung: Der Benutzer spielt eine Runde Blackjack gegen den Dealer.
+Akteure: Registrierter Benutzer
+Auslöser: Der Benutzer wählt in der Lobby das Spiel Blackjack.
+Vorbedingungen: Der Benutzer ist eingeloggt und hat ausreichend Guthaben.
+Normalablauf:
+1. Benutzer gibt einen Einsatz ein und klickt auf Karten geben.
+2. System prüft das Guthaben und zieht den Einsatz vom Wallet (wallets) ab.
+3. System erstellt eine neue Session in der Tabelle blackjack_sessions.
+4. Benutzer entscheidet sich für Karte (Hit) oder Halten (Stand).
+5. Bei Halten zieht der Dealer Karten bis 17.
+6. System ermittelt den Gewinner und aktualisiert das Wallet (Gewinnauszahlung).
+7. System speichert das Ergebnis in der Tabelle blackjack_sessions.
+Alternative Abläufe:
+Ablauf B (Bust): Der Spieler zieht über 21 und verliert sofort. Der Einsatz wird nicht zurückgezahlt.
+Ablauf C: Das Guthaben reicht nicht aus. Das System verweigert den Spielstart.
+Ergebnis: Die Runde ist beendet, der Spielstand ist in der Datenbank gespeichert und das Guthaben wurde aktualisiert.
+Bemerkungen: Die Spiellogik (Deck, Werte) wird im Backend (blackjack_engine.py) berechnet.
+
+
+Use Case 4: Roulette spielen
+
+Kurzbeschreibung: Der Benutzer platziert Einsätze auf dem Roulette Tisch und dreht das Rad.
+Akteure: Registrierter Benutzer
+Auslöser: Der Benutzer wählt in der Lobby das Spiel Roulette.
+Vorbedingungen: Der Benutzer ist eingeloggt und hat genug Guthaben.
+Normalablauf:
+1. Benutzer wählt einen Chip Wert (zum Beispiel 10, 50, 100, 1000) aus.
+2. Benutzer klickt auf verschiedene Felder (Zahlen, Rot, Schwarz, etc.), um Einsätze zu platzieren.
+3. Benutzer klickt auf Drehen.
+4. System zieht den Gesamteinsatz vom Wallet (wallets) ab.
+5. System generiert eine Zufallszahl (0 bis 36) und berechnet die Auszahlung.
+6. System schreibt den Gewinn (falls vorhanden) dem Wallet gut.
+7. System erstellt einen Eintrag in der Tabelle roulette_sessions.
+Alternative Abläufe:
+Ablauf B: Der Benutzer hat keine Einsätze platziert. Das System fordert ihn auf, zuerst zu setzen.
+Ablauf C: Das Guthaben reicht für den Einsatz nicht aus.
+Ergebnis: Das Rad wurde gedreht, das Ergebnis ist in der Datenbank (roulette_sessions) und das Wallet wurde aktualisiert.
+Bemerkungen: Das Rad wird im Frontend animiert, die Berechnung erfolgt im Backend.
+
+
+Use Case 5: Glücksrad drehen (Lucky Wheel)
+
+Kurzbeschreibung: Der Benutzer dreht das Glücksrad, um kostenlose Boni (Geld oder XP) zu erhalten.
+Akteure: Registrierter Benutzer
+Auslöser: Der Benutzer ruft das Lucky Wheel auf.
+Vorbedingungen: Der Benutzer ist eingeloggt.
+Normalablauf:
+1. System prüft in lucky_wheel_spins, ob der Benutzer in den letzten 24 Stunden einen Gratis Dreh hatte.
+2. Ist der Gratis Dreh abgelaufen, kann der Benutzer für 100 CHF drehen.
+3. Benutzer klickt auf Drehen.
+4. System zieht gegebenenfalls 100 CHF vom Wallet (wallets) ab.
+5. System wählt zufällig ein Segment (Geld, XP, oder Niete).
+6. System schreibt den Gewinn dem Wallet (transactions) oder den XP (xp_rewards) gut.
+7. System speichert den Dreh in der Tabelle lucky_wheel_spins.
+Alternative Abläufe:
+Ablauf B: Der Benutzer hat nicht genug Guthaben für einen bezahlten Dreh. Das System zeigt eine Fehlermeldung an.
+Ergebnis: Der Benutzer erhält eine Belohnung (oder nicht) und der Dreh ist in der Historie gespeichert.
+Bemerkungen: Das System verhindert mehrere Gratis Drehs am selben Tag durch Zeitstempel Prüfung.

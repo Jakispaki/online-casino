@@ -2,373 +2,276 @@
 
 {% block content %}
 <style>
+  /* === ROULETTE: CSS STYLES === */
   :root {
-    --felt-color: var(--green-felt);
+    --felt: #0b1b14;
     --felt-border: #1f3b2c;
-    --chip-glow: rgba(240, 192, 97, 0.6);
+    --roulette-red: #b31313;
+    --roulette-black: #121826;
+    --roulette-green: #0f3f2f;
   }
-  .roulette-wrapper {
-    max-width: 1200px;
-    margin: 20px auto;
-  }
-  .table-area {
-    margin-top: 22px;
-    background: var(--felt-color);
-    border: 2px solid var(--felt-border);
-    border-radius: 22px;
-    padding: 22px 18px 26px;
-    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.5), 0 15px 35px rgba(0,0,0,0.6);
-  }
-  .roulette-grid {
+  
+  .roulette-layout {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 18px;
-  }
-  .wheel-container {
-    position: relative;
-    width: 240px;
-    height: 240px;
-    margin: 0 auto;
-  }
-  .wheel {
-    width: 240px;
-    height: 240px;
-    border-radius: 50%;
-    background: conic-gradient(
-      #1f2a49 0deg 10deg, #b31313 10deg 20deg, #121826 20deg 30deg, #b31313 30deg 40deg,
-      #121826 40deg 50deg, #b31313 50deg 60deg, #121826 60deg 70deg, #b31313 70deg 80deg,
-      #121826 80deg 90deg, #b31313 90deg 100deg, #121826 100deg 110deg, #b31313 110deg 120deg,
-      #121826 120deg 130deg, #b31313 130deg 140deg, #121826 140deg 150deg, #b31313 150deg 160deg,
-      #121826 160deg 170deg, #b31313 170deg 180deg, #121826 180deg 190deg, #b31313 190deg 200deg,
-      #121826 200deg 210deg, #b31313 210deg 220deg, #121826 220deg 230deg, #b31313 230deg 240deg,
-      #121826 240deg 250deg, #b31313 250deg 260deg, #121826 260deg 270deg, #b31313 270deg 280deg,
-      #121826 280deg 290deg, #b31313 290deg 300deg, #121826 300deg 310deg, #b31313 310deg 320deg,
-      #121826 320deg 330deg, #b31313 330deg 340deg, #121826 340deg 350deg, #b31313 350deg 360deg
-    );
-    border: 8px solid #111827;
-    position: relative;
-    transition: transform 3.5s ease-out;
-    box-shadow: 0 0 30px rgba(0,0,0,0.8);
-  }
-  .wheel-numbers {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-  .wheel-number {
-    position: absolute;
-    width: 20px;
-    height: 20px;
-    font-size: 10px;
-    font-weight: 700;
-    color: #f8f1e1;
-    text-shadow: 0 0 6px rgba(0,0,0,0.6);
-    display: flex;
-    align-items: center;
+    grid-template-columns: 420px 1fr;
+    gap: 20px;
     justify-content: center;
+    align-items: start;
+    max-width: 1300px;
+    margin: 10px auto;
+    padding: 0 15px;
   }
-  .wheel::after {
-    content: '';
-    width: 14px;
-    height: 14px;
-    background: var(--gold);
-    border-radius: 50%;
-    position: absolute;
-    top: -7px;
-    left: 50%;
-    transform: translateX(-50%);
-    box-shadow: 0 0 10px var(--gold);
+  
+  .wheel-side { position: relative; width: 420px; }
+  .wheel-container { width: 420px; height: 420px; position: relative; }
+  .wheel-svg { width: 100%; height: 100%; transition: transform 4s cubic-bezier(0.15, 0.9, 0.25, 1); }
+  
+  .ball {
+    position: absolute; width: 18px; height: 18px; background: radial-gradient(circle at 30% 30%, #fff, #aaa);
+    border-radius: 50%; top: 5px; left: 50%; transform: translateX(-50%);
+    box-shadow: 0 0 10px rgba(255,255,255,0.8), inset -2px -2px 4px rgba(0,0,0,0.5); z-index: 10;
   }
-  .wheel.spinning {
-    transform: rotate(var(--spin-deg));
+
+  .table-side {
+    background: var(--felt); border: 2px solid var(--felt-border);
+    border-radius: 20px; padding: 15px; box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6), 0 10px 30px rgba(0,0,0,0.5);
   }
+  
   .status-bar {
-    background: rgba(11, 17, 34, 0.8);
-    border: 1px solid var(--card-border);
-    border-radius: 14px;
-    padding: 12px 16px;
-    margin-top: 20px;
-    font-weight: 600;
-    color: var(--text-main);
-    text-align: center;
+    background: rgba(11, 17, 34, 0.9); border: 1px solid var(--gold); border-radius: 12px; padding: 8px;
+    margin-bottom: 12px; text-align: center; color: var(--gold); font-size: 16px; font-weight: bold;
+    display: flex; justify-content: center; align-items: center; min-height: 40px;
   }
-  .winning-number {
-    display: inline-block;
-    font-size: 26px;
-    font-weight: 800;
-    color: var(--gold);
-    text-shadow: 0 0 15px rgba(240, 192, 97, 0.5);
-    margin-left: 10px;
-  }
-  .table-grid {
-    display: grid;
-    grid-template-columns: 80px 1fr;
-    gap: 12px;
-    margin-top: 18px;
-  }
+
+  .table-grid { display: grid; grid-template-columns: 45px 1fr; gap: 6px; }
+  
   .zero-cell {
-    background: #0f3f2f;
-    border: 1px solid #1f6b53;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: 18px;
-    color: #e8f8ef;
-    min-height: 264px;
-    position: relative;
-    cursor: pointer;
+    background: var(--roulette-green); border: 1px solid #2d6b52; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px;
+    color: #fff; cursor: pointer; position: relative; transition: 0.2s;
   }
-  .numbers-grid {
+  .zero-cell:hover { background: #1a5c45; }
+  
+  .numbers-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  
+  .bet-cell {
+    background: var(--roulette-black); border: 1px solid #333; border-radius: 4px; padding: 6px 0;
+    text-align: center; color: white; font-weight: 700; font-size: 14px; cursor: pointer; position: relative; transition: transform 0.1s;
+  }
+  .bet-cell.red { background: var(--roulette-red); border-color: #d41c1c; }
+  .bet-cell:hover { transform: scale(1.05); z-index: 2; box-shadow: 0 0 10px rgba(255,255,255,0.2); }
+  
+  /* === ROULETTE: AUSSENWETTEN-LAYOUT (LOGISCH & BÜNDIG) === */
+  .outside-bets-wrapper {
+    margin-left: 51px; /* 45px (0-Spalte) + 6px (Gap) */
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 6px;
+  }
+  .dozens-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
+    gap: 4px;
   }
-  .bet-cell {
-    background: #101826;
-    border: 1px solid #1f2a49;
-    border-radius: 8px;
-    padding: 6px 4px;
-    text-align: center;
-    color: #f1f1f1;
-    font-size: 12px;
-    font-weight: 600;
-    position: relative;
-    cursor: pointer;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-  }
-  .bet-cell.red { background: #4b1111; border-color: #7a1111; }
-  .bet-cell.black { background: #0e0e14; border-color: #242b3b; }
-  .bet-cell.green { background: #0f3f2f; border-color: #1f6b53; }
-  .bet-cell:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 0 12px rgba(0,0,0,0.4);
-  }
-  .bet-cell .bet-amount {
-    position: absolute;
-    bottom: 4px;
-    right: 6px;
-    background: var(--gold);
-    color: #111;
-    border-radius: 999px;
-    padding: 2px 6px;
-    font-size: 10px;
-    display: none;
-    box-shadow: 0 0 12px var(--chip-glow);
-  }
-  .bet-cell.placed .bet-amount { display: inline-block; }
-  .bet-cell.placed { animation: chip-pop 0.2s ease; }
-  .bet-cell.win {
-    box-shadow: 0 0 14px rgba(240, 192, 97, 0.75);
-    border-color: var(--gold);
-  }
-  @keyframes chip-pop {
-    0% { transform: scale(0.95); }
-    100% { transform: scale(1); }
-  }
-  .outside-bets {
+  .evens-grid {
     display: grid;
     grid-template-columns: repeat(6, 1fr);
-    gap: 6px;
-    margin-top: 10px;
+    gap: 4px;
   }
-  .dozen-row, .column-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    margin-top: 10px;
+  .outside-bets-wrapper .bet-cell {
+    font-size: 12px; padding: 6px 0; background: #1a2235;
   }
-  .chips-bar {
-    margin-top: 18px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-    justify-content: space-between;
-    background: rgba(11, 17, 34, 0.8);
-    padding: 15px;
-    border-radius: 14px;
-    border: 1px solid var(--card-border);
+  
+  /* === ROULETTE: ROT/SCHWARZ BUTTON FIX === */
+  .evens-grid .bet-cell.red { 
+    background: var(--roulette-red) !important; 
+    border-color: #d41c1c !important; 
   }
-  .chips {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
+  .evens-grid .bet-cell.black { 
+    background: var(--roulette-black) !important; 
+    border-color: #333 !important; 
   }
+  
+  .placed { border: 2px solid var(--gold) !important; box-shadow: 0 0 15px rgba(240, 192, 97, 0.6) !important; }
+  
+  .bet-amount {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    background: var(--gold); color: #000; font-size: 9px; font-weight: bold;
+    padding: 1px 4px; border-radius: 8px; display: none; box-shadow: 0 0 10px rgba(0,0,0,0.5); pointer-events: none; z-index: 3;
+  }
+  .placed .bet-amount { display: block; }
+
+  .controls {
+    display: flex; justify-content: space-between; align-items: center; margin-top: 12px;
+    background: rgba(0,0,0,0.3); padding: 8px; border-radius: 10px;
+  }
+  
+  .chips { display: flex; gap: 6px; }
   .chip {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    border: 2px solid var(--gold);
-    background: #1a1f2f;
-    color: var(--gold);
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: 0 0 12px rgba(0,0,0,0.4);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    width: 36px; height: 36px; border-radius: 50%; background: #222; border: 2px solid #555;
+    color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; cursor: pointer; transition: 0.2s;
   }
-  .chip.active {
-    transform: translateY(-2px);
-    box-shadow: 0 0 16px var(--chip-glow);
-    background: var(--gold);
-    color: #111;
+  .chip.active { border-color: var(--gold); background: #333; box-shadow: 0 0 10px var(--gold); }
+  .chip:hover { transform: scale(1.1); }
+
+  .controls .btn { padding: 6px 12px !important; font-size: 13px; }
+
+  .toast-container {
+    position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 10px;
   }
-  .side-panel {
-    background: rgba(11, 17, 34, 0.8);
-    border: 1px solid var(--card-border);
-    border-radius: 14px;
-    padding: 18px;
-    margin-top: 18px;
+  .toast {
+    background: var(--danger); color: white; padding: 12px 24px; border-radius: 8px; font-weight: bold;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5); animation: fadeInOut 3s forwards;
   }
-  .side-panel h4 { margin-top: 0; color: var(--gold); }
-  .bet-guide-list {
-    list-style: none;
-    padding: 0;
-    margin: 12px 0 0;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
-    font-size: 14px;
-    line-height: 1.5;
-    color: var(--text-main);
+  .toast.success { background: var(--success); }
+  @keyframes fadeInOut {
+    0% { opacity: 0; transform: translateY(-20px); }
+    10% { opacity: 1; transform: translateY(0); }
+    90% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-20px); }
   }
-  .bet-guide-list span { color: var(--gold); font-weight: 700; }
-  .history {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .history span {
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 700;
-    background: #1f2a49;
-  }
-  .history .red { background: #7a1111; }
-  .history .black { background: #121826; border: 1px solid #333; }
-  .history .green { background: #1f6b53; }
-  @media (min-width: 900px) {
-    .roulette-grid {
-      grid-template-columns: 3fr 1fr;
-      align-items: start;
-    }
+
+  @media (max-width: 950px) {
+    .roulette-layout { grid-template-columns: 1fr; }
+    .wheel-side, .wheel-container { width: 320px; height: 320px; margin: 0 auto; }
   }
 </style>
 
-<div class="roulette-wrapper">
-  <div class="roulette-grid">
-    
-    <!-- Linke Seite: Das Spiel -->
-    <div class="table-area">
-      <div class="wheel-container">
-        <div class="wheel" id="wheel">
-          <div class="wheel-numbers" id="wheel-numbers"></div>
-        </div>
-      </div>
+<div class="toast-container" id="toast-container"></div>
 
-      <div class="status-bar">
-        <span data-i18n="roulette.result">Ergebnis:</span>
-        <span id="result-number" class="winning-number">-</span>
-        <div id="result-text" style="margin-top: 5px; font-size: 14px;"></div>
-      </div>
+<div class="roulette-layout">
+  <div class="wheel-side">
+    <div class="wheel-container">
+      <svg class="wheel-svg" id="wheel-svg" viewBox="0 0 400 400"></svg>
+      <div class="ball" id="ball"></div>
+    </div>
+    <div id="wheel-result-text" style="text-align:center; margin-top:10px; font-size:18px; font-weight:bold; color:var(--gold); text-shadow:0 0 10px rgba(240,192,97,0.5);"></div>
+  </div>
 
-      <div class="table-grid">
-        <div class="zero-cell" data-bet="number" data-value="0" id="cell-0">0</div>
-        <div class="numbers-grid" id="numbers-grid"></div>
-      </div>
+  <div class="table-side">
+    <div class="status-bar" id="status-bar">
+      <span data-i18n="roulette.placeBets">Platziere deine Einsätze.</span>
+    </div>
 
-      <div class="dozen-row">
+    <div class="table-grid">
+      <div class="zero-cell" data-bet="number" data-value="0" id="cell-0">
+        0
+        <div class="bet-amount" id="bet-badge-0"></div>
+      </div>
+      <div class="numbers-grid" id="numbers-grid"></div>
+    </div>
+
+    <!-- === ROULETTE: NEUE STRUKTUR FÜR AUSSENWETTEN === -->
+    <div class="outside-bets-wrapper">
+      <div class="dozens-grid">
         <div class="bet-cell" data-bet="dozen" data-value="1st" data-i18n="roulette.dozen1">1st 12</div>
         <div class="bet-cell" data-bet="dozen" data-value="2nd" data-i18n="roulette.dozen2">2nd 12</div>
         <div class="bet-cell" data-bet="dozen" data-value="3rd" data-i18n="roulette.dozen3">3rd 12</div>
       </div>
-
-      <div class="outside-bets">
-        <div class="bet-cell" data-bet="range" data-value="low">1-18</div>
-        <div class="bet-cell" data-bet="parity" data-value="even" data-i18n="roulette.even">Gerade</div>
+      <!-- HIER IST DIE NEUE REIHENFOLGE -->
+      <div class="evens-grid">
+        <div class="bet-cell" data-bet="range" data-value="low" data-i18n="roulette.low">1-18</div>
         <div class="bet-cell red" data-bet="color" data-value="red" data-i18n="roulette.red">Rot</div>
         <div class="bet-cell black" data-bet="color" data-value="black" data-i18n="roulette.black">Schwarz</div>
+        <div class="bet-cell" data-bet="parity" data-value="even" data-i18n="roulette.even">Gerade</div>
         <div class="bet-cell" data-bet="parity" data-value="odd" data-i18n="roulette.odd">Ungerade</div>
-        <div class="bet-cell" data-bet="range" data-value="high">19-36</div>
-      </div>
-
-      <div class="chips-bar">
-        <div class="chips">
-          <div class="chip active" data-amount="10">$10</div>
-          <div class="chip" data-amount="50">$50</div>
-          <div class="chip" data-amount="100">$100</div>
-        </div>
-        <div style="display: flex; gap: 10px;">
-          <button class="btn btn-outline" id="clear-btn" data-i18n="roulette.clear">Löschen</button>
-          <button class="btn btn-primary" id="spin-btn" data-i18n="roulette.spin">Rad drehen</button>
-        </div>
+        <div class="bet-cell" data-bet="range" data-value="high" data-i18n="roulette.high">19-36</div>
       </div>
     </div>
 
-    <!-- Rechte Seite: Guide und History -->
-    <div>
-      <div class="side-panel">
-        <h4 data-i18n="roulette.betGuide">Einsatzhilfe</h4>
-        <ul class="bet-guide-list">
-          <li data-i18n-html="roulette.guide1"></li>
-          <li data-i18n-html="roulette.guide2"></li>
-          <li data-i18n-html="roulette.guide3"></li>
-          <li data-i18n-html="roulette.guide8"></li>
-          <li data-i18n-html="roulette.guide9"></li>
-        </ul>
+    <div class="controls">
+      <div class="chips">
+        <div class="chip" data-amount="10">$10</div>
+        <div class="chip" data-amount="50">$50</div>
+        <div class="chip" data-amount="100">$100</div>
+        <div class="chip active" data-amount="1000">$1000</div>
       </div>
-
-      <div class="side-panel">
-        <h4 data-i18n="roulette.recent">Letzte Zahlen</h4>
-        <div class="history" id="history">
-          <!-- Wird per JS befüllt -->
-        </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-outline" id="clear-btn" data-i18n="roulette.clear">Löschen</button>
+        <button class="btn btn-primary" id="spin-btn" data-i18n="roulette.spin">Drehen</button>
       </div>
     </div>
-
   </div>
 </div>
 
 <script>
-  // --- 1. Tableau & Rad generieren ---
-  const numbersGrid = document.getElementById('numbers-grid');
+  /* === ROULETTE: JAVASCRIPT LOGIK (UNVERÄNDERT) === */
+  const wheelNumbers = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
   const redNumbers = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
   
+  const svg = document.getElementById('wheel-svg');
+  const size = 400;
+  const center = size / 2;
+  const radius = 190;
+  const segmentAngle = 360 / wheelNumbers.length;
+
+  const colorRed = getComputedStyle(document.documentElement).getPropertyValue('--roulette-red').trim();
+  const colorBlack = getComputedStyle(document.documentElement).getPropertyValue('--roulette-black').trim();
+  const colorGreen = getComputedStyle(document.documentElement).getPropertyValue('--roulette-green').trim();
+
+  const toRad = (deg) => (deg * Math.PI) / 180;
+
+  wheelNumbers.forEach((num, index) => {
+    const startAngle = index * segmentAngle - (segmentAngle / 2);
+    const endAngle = (index + 1) * segmentAngle - (segmentAngle / 2);
+    const startX = center + radius * Math.cos(toRad(startAngle));
+    const startY = center + radius * Math.sin(toRad(startAngle));
+    const endX = center + radius * Math.cos(toRad(endAngle));
+    const endY = center + radius * Math.sin(toRad(endAngle));
+    
+    let fillColor = colorBlack;
+    if (num === 0) fillColor = colorGreen;
+    else if (redNumbers.has(num)) fillColor = colorRed;
+
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    const d = `M ${center} ${center} L ${startX} ${startY} A ${radius} ${radius} 0 0 1 ${endX} ${endY} Z`;
+    path.setAttribute("d", d);
+    path.setAttribute("fill", fillColor);
+    path.setAttribute("stroke", "#333");
+    path.setAttribute("stroke-width", "1");
+    svg.appendChild(path);
+
+    const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    const textAngle = startAngle + (segmentAngle / 2);
+    const textX = center + (radius * 0.8) * Math.cos(toRad(textAngle));
+    const textY = center + (radius * 0.8) * Math.sin(toRad(textAngle));
+    text.setAttribute("x", textX);
+    text.setAttribute("y", textY);
+    text.setAttribute("fill", "white");
+    text.setAttribute("font-size", "14");
+    text.setAttribute("font-weight", "bold");
+    text.setAttribute("text-anchor", "middle");
+    text.setAttribute("dominant-baseline", "middle");
+    text.setAttribute("transform", `rotate(${textAngle + 90}, ${textX}, ${textY})`);
+    text.textContent = num;
+    svg.appendChild(text);
+  });
+
+  const numbersGrid = document.getElementById('numbers-grid');
   for (let i = 1; i <= 36; i++) {
     const cell = document.createElement('div');
-    cell.className = 'bet-cell ' + (redNumbers.has(i) ? 'red' : 'black');
+    cell.className = 'bet-cell ' + (redNumbers.has(i) ? 'red' : '');
     cell.textContent = i;
     cell.dataset.bet = 'number';
     cell.dataset.value = i;
     cell.id = 'cell-' + i;
+    cell.innerHTML += `<div class="bet-amount" id="bet-badge-${i}"></div>`;
     numbersGrid.appendChild(cell);
   }
 
-  const wheelNumbers = document.getElementById('wheel-numbers');
-  const radius = 100;
-  const center = 120;
-  for (let i = 0; i < 37; i++) {
-    const num = document.createElement('div');
-    num.className = 'wheel-number';
-    num.textContent = i;
-    const angle = (i * (360/37)) * (Math.PI / 180);
-    const x = center + radius * Math.sin(angle);
-    const y = center - radius * Math.cos(angle);
-    num.style.left = `${x}px`;
-    num.style.top = `${y}px`;
-    num.style.transform = `translate(-50%, -50%) rotate(${i * (360/37)}deg)`;
-    wheelNumbers.appendChild(num);
-  }
-
-  // --- 2. Spiellogik ---
-  let currentChipValue = 10;
+  let currentChipValue = 1000;
   let bets = {};
   let isSpinning = false;
+
+  function showToast(message, type = 'error') {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+  }
 
   document.querySelectorAll('.chip').forEach(chip => {
     chip.addEventListener('click', () => {
@@ -388,13 +291,19 @@
       if (!bets[key]) bets[key] = { type, value, amount: 0 };
       bets[key].amount += currentChipValue;
 
-      if (!cell.querySelector('.bet-amount')) {
-        const badge = document.createElement('div');
-        badge.className = 'bet-amount';
-        cell.appendChild(badge);
+      const badge = document.getElementById(`bet-badge-${value}`);
+      if (badge) {
+        badge.textContent = `$${bets[key].amount}`;
+        cell.classList.add('placed');
+      } else {
+        if (!cell.querySelector('.bet-amount')) {
+          const newBadge = document.createElement('div');
+          newBadge.className = 'bet-amount';
+          cell.appendChild(newBadge);
+        }
+        cell.querySelector('.bet-amount').textContent = `$${bets[key].amount}`;
+        cell.classList.add('placed');
       }
-      cell.querySelector('.bet-amount').textContent = `$${bets[key].amount}`;
-      cell.classList.add('placed');
     });
   });
 
@@ -404,38 +313,22 @@
     document.querySelectorAll('.bet-cell, .zero-cell').forEach(c => {
       c.classList.remove('placed', 'win');
       const badge = c.querySelector('.bet-amount');
-      if (badge) badge.remove();
+      if (badge) badge.textContent = '';
     });
-    document.getElementById('result-text').textContent = '';
-    document.getElementById('result-number').textContent = '-';
+    document.getElementById('status-bar').innerHTML = `<span data-i18n="roulette.placeBets">Platziere deine Einsätze.</span>`;
+    if (window.applyLanguage) window.applyLanguage(window.currentLang || 'de');
+    document.getElementById('wheel-result-text').textContent = '';
   });
 
-  // History Array
-  const historyDiv = document.getElementById('history');
-  let historyNumbers = [];
-  function addToHistory(num) {
-    historyNumbers.unshift(num);
-    if (historyNumbers.length > 10) historyNumbers.pop(); // Max 10 behalten
-    
-    historyDiv.innerHTML = '';
-    historyNumbers.forEach(n => {
-      const span = document.createElement('span');
-      if (n === 0) span.className = 'green';
-      else if (redNumbers.has(n)) span.className = 'red';
-      else span.className = 'black';
-      span.textContent = n;
-      historyDiv.appendChild(span);
-    });
-  }
-
   document.getElementById('spin-btn').addEventListener('click', () => {
-    if (isSpinning || Object.keys(bets).length === 0) {
-      if (Object.keys(bets).length === 0) alert('Bitte platziere zuerst einen Einsatz!');
+    if (isSpinning) return;
+    if (Object.keys(bets).length === 0) {
+      showToast(getTranslation('roulette.needBet', 'Bitte platziere zuerst einen Einsatz!'), 'error');
       return;
     }
     isSpinning = true;
     const betsArray = Object.values(bets);
-    
+
     fetch('/roulette/spin', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -444,49 +337,63 @@
     .then(res => res.json())
     .then(data => {
       if (data.error) {
-        alert(data.error);
+        showToast(data.error, 'error');
         isSpinning = false;
         return;
       }
 
-      const wheel = document.getElementById('wheel');
-      const targetNumber = data.result_number;
-      const anglePerNumber = 360 / 37;
-      const targetAngle = targetNumber * anglePerNumber;
-      const totalRotation = (5 + Math.floor(Math.random() * 3)) * 360 + (360 - targetAngle);
+      const winningNumber = data.result_number;
+      const targetIndex = wheelNumbers.indexOf(winningNumber);
       
-      wheel.style.transform = `rotate(${totalRotation}deg)`;
+      let targetAngle = -90 - (targetIndex * segmentAngle);
+      while (targetAngle < 0) targetAngle += 360;
+      
+      const currentRotation = parseFloat(svg.style.transform.replace('rotate(', '').replace('deg)', '')) || 0;
+      const currentMod = currentRotation % 360;
+      const delta = (targetAngle - currentMod + 360) % 360;
+      
+      const totalRotation = currentRotation + (6 * 360) + delta;
+      
+      svg.style.transform = `rotate(${totalRotation}deg)`;
 
+      const ball = document.getElementById('ball');
+      ball.style.transition = 'transform 4s cubic-bezier(0.2, 0.7, 0.1, 1)';
+      ball.style.transform = `translateX(-50%) rotate(-${totalRotation}deg)`;
+      
       setTimeout(() => {
-        document.getElementById('result-number').textContent = data.result_number;
-        addToHistory(data.result_number);
+        document.getElementById('status-bar').innerHTML = `<span>${getTranslation('roulette.result', 'Ergebnis')}: <strong style="color:white; font-size:24px;">${winningNumber}</strong></span>`;
         
-        let msg = '';
         if (data.payout > 0) {
-          msg = `🎉 Gewonnen! Auszahlung: $${data.payout}`;
-          document.getElementById('cell-' + targetNumber).classList.add('win');
+          document.getElementById('wheel-result-text').textContent = getTranslation('roulette.win', '🎉 Gewonnen: $') + data.payout;
+          const winCell = document.getElementById(`cell-${winningNumber}`);
+          if (winCell) winCell.classList.add('win');
         } else {
-          msg = '😞 Verloren.';
+          document.getElementById('wheel-result-text').textContent = getTranslation('roulette.lose', '😞 Verloren.');
         }
-        document.getElementById('result-text').textContent = msg;
 
-        // NEU: Navbar Guthaben sofort aktualisieren
         const navBalance = document.getElementById('nav-balance');
         if (navBalance) navBalance.textContent = `$${parseFloat(data.balance).toFixed(2)}`;
-
+        
         isSpinning = false;
         bets = {};
         document.querySelectorAll('.bet-cell, .zero-cell').forEach(c => {
           c.classList.remove('placed');
           const badge = c.querySelector('.bet-amount');
-          if (badge) badge.remove();
+          if (badge) badge.textContent = '';
         });
 
-      }, 3600);
+        ball.style.transition = 'none';
+        ball.style.transform = 'translateX(-50%) rotate(0deg)';
+        setTimeout(() => {
+          ball.style.transition = 'transform 4s cubic-bezier(0.2, 0.7, 0.1, 1)';
+        }, 50);
+
+      }, 4100);
+
     })
     .catch(e => {
       console.error(e);
-      alert('Fehler beim Drehen');
+      showToast('Netzwerkfehler beim Drehen.', 'error');
       isSpinning = false;
     });
   });

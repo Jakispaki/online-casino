@@ -2,8 +2,8 @@
 
 {% block content %}
 <div style="text-align: center; margin-top: 20px; margin-bottom: 40px;">
-    <h1 class="brand-font" style="font-size: 48px; color: var(--gold); margin-bottom: 10px;">Willkommen im Royal Ace</h1>
-    <p style="color: var(--text-muted); font-size: 18px;">Wähle deinen Tisch und viel Glück.</p>
+    <h1 class="brand-font" style="font-size: 48px; color: var(--gold); margin-bottom: 10px;" data-i18n="index.title">Willkommen im Royal Ace</h1>
+    <p style="color: var(--text-muted); font-size: 18px;" data-i18n="index.subtitle">Wähle deinen Tisch und viel Glück.</p>
 </div>
 
 <div class="lobby-grid">
@@ -12,8 +12,8 @@
         <div class="game-image" style="background: linear-gradient(135deg, #1f3b2c, #0b1b14);"></div>
         <div class="game-content">
             <h3>Blackjack</h3>
-            <p>Komm so nah wie möglich an 21 heran und schlage den Dealer.</p>
-            <a href="{{ url_for('blackjack') }}" class="btn btn-primary">Jetzt Spielen</a>
+            <p data-i18n="index.blackjackDesc">Komm so nah wie möglich an 21 heran und schlage den Dealer.</p>
+            <a href="{{ url_for('blackjack') }}" class="btn btn-primary" data-i18n="index.playNow">Jetzt Spielen</a>
         </div>
     </div>
 
@@ -22,8 +22,8 @@
         <div class="game-image" style="background: linear-gradient(135deg, #4e1b1f, #241011);"></div>
         <div class="game-content">
             <h3>Roulette</h3>
-            <p>Setze auf Rot, Schwarz oder eine Zahl und dreh das Rad.</p>
-            <a href="{{ url_for('roulette') }}" class="btn btn-primary">Jetzt Spielen</a>
+            <p data-i18n="index.rouletteDesc">Setze auf Rot, Schwarz oder eine Zahl und dreh das Rad.</p>
+            <a href="{{ url_for('roulette') }}" class="btn btn-primary" data-i18n="index.playNow">Jetzt Spielen</a>
         </div>
     </div>
 
@@ -31,31 +31,31 @@
     <div class="game-card">
         <div class="game-image" style="background: linear-gradient(135deg, #23345d, #0b1224);"></div>
         <div class="game-content">
-            <h3>Lucky Wheel</h3>
-            <p>Drehe das tägliche Glücksrad für gratis Guthaben und XP.</p>
-            <a href="{{ url_for('lucky_wheel') }}" class="btn btn-primary">Jetzt Spielen</a>
+            <h3 data-i18n="wheel.title">Lucky Wheel</h3>
+            <p data-i18n="index.luckyWheelDesc">Drehe das tägliche Glücksrad für gratis Guthaben und XP.</p>
+            <a href="{{ url_for('lucky_wheel') }}" class="btn btn-primary" data-i18n="index.playNow">Jetzt Spielen</a>
         </div>
     </div>
 
     <!-- Coming Soon: Slot -->
     <div class="game-card coming-soon">
-        <span class="coming-soon-badge">Bald verfügbar</span>
+        <span class="coming-soon-badge" data-i18n="index.comingSoon">Bald verfügbar</span>
         <div class="game-image" style="background: #1a1f2f;"></div>
         <div class="game-content">
             <h3>Slot-Maschine</h3>
-            <p>Dreh die Walzen und knacke den Jackpot.</p>
-            <button class="btn btn-outline" disabled>In Entwicklung</button>
+            <p data-i18n="index.slotDesc">Dreh die Walzen und knacke den Jackpot.</p>
+            <button class="btn btn-outline" disabled data-i18n="index.inDevelopment">In Entwicklung</button>
         </div>
     </div>
 
     <!-- Coming Soon: Plinko -->
     <div class="game-card coming-soon">
-        <span class="coming-soon-badge">Bald verfügbar</span>
+        <span class="coming-soon-badge" data-i18n="index.comingSoon">Bald verfügbar</span>
         <div class="game-image" style="background: #1a1f2f;"></div>
         <div class="game-content">
             <h3>Plinko</h3>
-            <p>Lass den Ball fallen und hoffe auf die 100x Multiplikator.</p>
-            <button class="btn btn-outline" disabled>In Entwicklung</button>
+            <p data-i18n="index.plinkoDesc">Lass den Ball fallen und hoffe auf die 100x Multiplikator.</p>
+            <button class="btn btn-outline" disabled data-i18n="index.inDevelopment">In Entwicklung</button>
         </div>
     </div>
 </div>
